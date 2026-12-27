@@ -3,8 +3,22 @@
   <remote name="github" fetch="https://github.com/RedSTARO/" />
   <default remote="github" revision="refs/heads/main" sync-j="4" />
 
-  <project name="dsh-remote-web-control" revision="refs/heads/master" groups="host,gateway" />
-  <project name="dsh-lan-https" groups="host,gateway" />
-  <project name="dsh-voice-input-compat" groups="host,voice" />
-  <project name="FullscreenWebView" groups="android" />
+  <!-- Keep the migration bundle and its gateway in adjacent directories. -->
+  <project name="dsh-antigravity-system-prompt-fix" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-host-browser" groups="plugins,host" />
+  <project name="dsh-lan-https" groups="plugins,host,remotedsh,gateway" />
+  <project name="dsh-memory" groups="plugins,host" />
+  <project name="dsh-mobile-terminal" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-plugin-subscriptions" groups="plugins,host" />
+  <project name="dsh-provider-model-picker" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-quota-recovery-notice" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-remote-env" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-remote-web-control" revision="refs/heads/master" groups="plugins,host,remotedsh,gateway" />
+  <project name="dsh-session-messenger" groups="plugins,host" />
+  <project name="dsh-system-monitor" groups="plugins,host" />
+  <project name="dsh-terminal-clipboard" groups="plugins,host" />
+  <project name="dsh-voice-input-compat" groups="plugins,host,remotedsh,voice" />
+  <project name="gmail-mcp" groups="plugins,host" />
+
+  <project name="FullscreenWebView" groups="android,remotedsh" />
 </manifest>
