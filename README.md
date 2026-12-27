@@ -1,10 +1,10 @@
 # dsh-manifest
 
-使用 [Git Repo](https://gerrit.googlesource.com/git-repo/) 统一管理 **15 个 DSH 插件**和 RemoteDSH Android 客户端。项目各自保留独立 Git 仓库。同步不会安装或启用插件，也不会写入 DSH 配置档。
+使用 [Git Repo](https://gerrit.googlesource.com/git-repo/) 统一管理 **16 个 DSH 插件**和 RemoteDSH Android 客户端。项目各自保留独立 Git 仓库。同步不会安装或启用插件，也不会写入 DSH 配置档。
 
 ## 同步最新代码
 
-安装 Git 和 `repo` 后，在空目录执行以下命令。默认同步 [default.xml](default.xml) 中全部 16 个项目：
+安装 Git 和 `repo` 后，在空目录执行以下命令。默认同步 [default.xml](default.xml) 中全部 17 个项目：
 
 ```sh
 mkdir dsh-plugin && cd dsh-plugin
@@ -24,7 +24,7 @@ repo sync -j4
 | 初始化分组 | 同步内容 |
 | --- | --- |
 | 未指定 | 全部插件和 Android 客户端 |
-| `-g plugins` 或 `-g host` | 15 个插件，不含 Android 客户端 |
+| `-g plugins` 或 `-g host` | 16 个插件，不含 Android 客户端 |
 | `-g remotedsh` | 网关、迁移包、语音插件和 Android 客户端 |
 | `-g gateway` | 网关与迁移包，保持两个目录相邻 |
 | `-g voice` 或 `-g android` | 仅语音插件或仅 Android 客户端 |
@@ -36,6 +36,7 @@ repo sync -j4
 | 同步目录 | 分支 | 用途 |
 | --- | --- | --- |
 | [dsh-antigravity-system-prompt-fix](https://github.com/RedSTARO/dsh-antigravity-system-prompt-fix) | `master` | Antigravity 系统提示兼容修复 |
+| [dsh-chat-run](https://github.com/RedSTARO/dsh-chat-run) | `main` | 单击聊天代码块或选区的「运行」，直接在侧栏空闲终端或新终端执行 |
 | [dsh-host-browser](https://github.com/RedSTARO/dsh-host-browser) | `main` | 右侧栏主机浏览器 |
 | [dsh-lan-https](https://github.com/RedSTARO/dsh-lan-https) | `main` | 已安装旧版 HTTP 网关时的迁移包，复用相邻网关目录，不增加端口 |
 | [dsh-memory](https://github.com/RedSTARO/dsh-memory) | `main` | 跨会话记忆和项目偏好 |

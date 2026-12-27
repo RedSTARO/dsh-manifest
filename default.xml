@@ -5,6 +5,7 @@
 
   <!-- Keep the migration bundle and its gateway in adjacent directories. -->
   <project name="dsh-antigravity-system-prompt-fix" revision="refs/heads/master" groups="plugins,host" />
+  <project name="dsh-chat-run" groups="plugins,host" />
   <project name="dsh-host-browser" groups="plugins,host" />
   <project name="dsh-lan-https" groups="plugins,host,remotedsh,gateway" />
   <project name="dsh-memory" groups="plugins,host" />
