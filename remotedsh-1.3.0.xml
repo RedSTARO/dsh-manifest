@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <include name="default.xml" />
+  <extend-project name="dsh-remote-web-control" revision="f9d23ddba12ed77a7b3077154a4522ce4aeafbf9" upstream="refs/heads/master" />
+  <extend-project name="dsh-lan-https" revision="c098098df33a9218e7192ce693ecd73c9d184a5a" upstream="refs/heads/main" />
+  <extend-project name="dsh-voice-input-compat" revision="b43fb91e13da7f9c0a215313a5bc0a70fb156952" upstream="refs/heads/main" />
+  <extend-project name="FullscreenWebView" revision="dec61a4f816dacfaae4c9e689fc6b1d1059f25a7" upstream="refs/heads/main" />
+</manifest>

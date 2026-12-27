@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="github" fetch="https://github.com/RedSTARO/" />
+  <default remote="github" revision="refs/heads/main" sync-j="4" />
+
+  <project name="dsh-remote-web-control" revision="refs/heads/master" groups="host,gateway" />
+  <project name="dsh-lan-https" groups="host,gateway" />
+  <project name="dsh-voice-input-compat" groups="host,voice" />
+  <project name="FullscreenWebView" groups="android" />
+</manifest>
