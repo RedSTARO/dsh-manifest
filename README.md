@@ -52,7 +52,26 @@ repo sync -j4
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice Vulkan 转写 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
-| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端 |
+| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持固定 `.local` 入口和换网重试 |
+
+## 复现 RemoteDSH 1.4.0
+
+要让客户端和主机使用配套源码，请在新目录使用 [RemoteDSH 1.4.0 固定清单](remotedsh-1.4.0.xml)。`default.xml` 继续跟踪开发分支，`-g remotedsh` 仅筛选项目，不锁定版本。
+
+```sh
+repo init -u https://github.com/RedSTARO/dsh-manifest.git -b main -m remotedsh-1.4.0.xml
+repo sync -c -j4
+repo manifest -r
+```
+
+| 项目 | 固定提交 | 用途 |
+| --- | --- | --- |
+| `dsh-remote-web-control` | [20a9d48](https://github.com/RedSTARO/dsh-remote-web-control/commit/20a9d481d14aa211fd442de071f5e26c238996e5) | 0.4.1 网关及后续目录选择、登录页和流清理修订 |
+| `dsh-lan-https` | [d4255e4](https://github.com/RedSTARO/dsh-lan-https/commit/d4255e4626d578a5ac3b3485fe256c744d5316c9) | 3.0.0 可选公开证书检查，不提供监听 |
+| `dsh-voice-input-compat` | [71d3fbb](https://github.com/RedSTARO/dsh-voice-input-compat/commit/71d3fbb94eefb52c66a4d701edf700a2266dea8a) | 2.0.0 官方输入框录音，仅由已授权的主机 SenseVoice Vulkan 引擎转写 |
+| `FullscreenWebView` | [93d7019](https://github.com/RedSTARO/FullscreenWebView/commit/93d701974c7ecc59f6b8d1ea365eae8c35489802) | Android 1.4.0，迁移旧入口并在前台有限重试 |
+
+先按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control/tree/20a9d481d14aa211fd442de071f5e26c238996e5#安装)配置主机，再按[客户端说明](https://github.com/RedSTARO/FullscreenWebView/tree/93d701974c7ecc59f6b8d1ea365eae8c35489802#构建与单元测试)匹配公开 CA 和固定名称。mDNS 只用于本地发现；跨网段时可用 `-PremoteDshLanIp=192.168.50.20` 在构建时添加一个兼容 IP（请替换示例地址）。不要提交部署参数或私钥。
 
 ## 单独检出远程网页控制 0.4.1
 
@@ -125,5 +144,5 @@ repo manifest -r
 
 ## 部署注意事项
 
-- 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。固定版本清单仍保留历史交付，不用于这次迁移。
+- 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。1.3.0 固定清单仍保留历史交付，不用于这次迁移。
 - 在自己的主机上按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control#安装)签发内网证书。构建 Android 应用前，按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#连接和升级)替换内网地址和 CA 公共证书。私钥只留在主机上，不要放入源码或 APK。
