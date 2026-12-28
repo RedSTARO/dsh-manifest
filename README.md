@@ -48,7 +48,7 @@ repo sync -j4
 | [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/` |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/`；见 [HMR 事务补丁](#hmr-事务补丁) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
 | [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏，支持 Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
@@ -103,6 +103,22 @@ node --test dsh-manifest/test/workspace-upgrade.test.mjs
 ```
 
 测试先用旧版在临时目录生成两个工作区和三个合成会话，退出后复制存储。新版迁移并重新启动，核对工作区 ID、主目录、会话归属、顺序、置顶和归档；最后用旧版打开未迁移的备份并恢复会话。测试不启动模型、Web 服务或定时任务，不读取真实配置档。
+
+### HMR 事务补丁
+
+若热更新后从远程网页切换插件或保存配置时持续报 `HMR transactions cannot be nested`，可能是监听器继承了已结束的宿主事务。[补丁](patches/dsh-hmr-0.4.0-rc.1.patch)让事务标记在成功或失败后失效，保留真正的嵌套检查，并允许网关在注册 HTTPS/WSS 监听器时隔离事务。网关自身的关闭修复随 `master` 同步。
+
+**补丁仅适用于 npm 安装的 `@deepseek-ai/dsh-hmr@0.4.0-rc.1`，不是插件。** `repo sync` 不会应用补丁。先确认 `DSH_INSTALL_DIR` 指向实际 CLI 包目录，备份宿主并在维护窗口停机。从清单仓库根目录执行：
+
+```sh
+hmr=$(node -e 'const p = require.resolve("@deepseek-ai/dsh-hmr/package.json", { paths: [process.env.DSH_INSTALL_DIR] }); if (require(p).version !== "0.4.0-rc.1") process.exit(1); console.log(require("node:path").dirname(p))') || exit 1
+patch="$PWD/patches/dsh-hmr-0.4.0-rc.1.patch"
+git -C "$hmr" apply --check "$patch" && git -C "$hmr" apply "$patch"
+```
+
+检查失败时不要强制应用。回滚用 `git -C "$hmr" apply -R --check "$patch" && git -C "$hmr" apply -R "$patch"`。应用或回滚后重新启动宿主，刷新浏览器不能替代重启。重装或升级可能覆盖补丁，不要跨版本套用。
+
+可选验证：`node --test test/hmr-transactions.test.mjs`。若已准备好上文的 Web 插件组合，在 `check-runtime.mjs` 命令前加 `DSH_CHECK_HMR=1`，可在临时配置档中验证热重组后网关的停用、启用和配置保存。
 
 ## 部署注意事项
 

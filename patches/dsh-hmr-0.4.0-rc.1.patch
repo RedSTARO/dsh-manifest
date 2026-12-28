@@ -1,0 +1,124 @@
+Local fix for @deepseek-ai/dsh-hmr 0.4.0-rc.1 (npm distribution).
+Upstream: https://github.com/deepseek-ai/deepseek-harness/tree/main/packages/boot/hmr
+
+MIT License
+
+Copyright (c) 2021-present Shigma
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+diff --git a/src/index.ts b/src/index.ts
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -253,5 +253,6 @@ class Hmr extends Service {
+   private stashed = new Set<string>()
+   private operations: Promise<unknown> = Promise.resolve()
+-  private readonly executing = new AsyncLocalStorage<boolean>()
++  // A listener started by a reload can outlive it. Inherited context alone is not ownership.
++  private readonly executing = new AsyncLocalStorage<{ active: boolean }>()
+   private applicationReady: Promise<boolean> = Promise.resolve(true)
+   private closing = false
+@@ -268,11 +269,21 @@ class Hmr extends Service {
+   runExclusive<T>(operation: () => Promise<T>): Promise<T> {
+-    if (this.executing.getStore()) return Promise.reject(new Error('HMR transactions cannot be nested'))
++    if (this.executing.getStore()?.active) return Promise.reject(new Error('HMR transactions cannot be nested'))
+     const task = this.operations.then(async () => {
+       if (this.closing) throw new Error('HMR is disposed')
+-      return this.executing.run(true, operation)
++      const transaction = { active: true }
++      try {
++        return await this.executing.run(transaction, operation)
++      } finally {
++        transaction.active = false
++      }
+     })
+     this.operations = task.catch(() => {})
+     return task
+   }
++
++  /** Register independent event sources only. Never await another mutation from the current operation. */
++  withoutTransaction<T>(register: () => T): T {
++    return this.executing.exit(register)
++  }
+ 
+   private runReload(operation: () => Promise<void>): Promise<void> {
+@@ -293,5 +304,5 @@ class Hmr extends Service {
+     try {
+       const dispose = await this.executing.exit(() => watchExactConfig(
+-        this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore() === true,
++        this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore()?.active === true,
+       ))
+       return async () => {
+@@ -361,5 +372,5 @@ class Hmr extends Service {
+       await this.watcher?.close()
+       // A configuration reload may remove its own HMR entry.
+-      if (!this.executing.getStore()) await this.operations
++      if (!this.executing.getStore()?.active) await this.operations
+       this.manifests.dispose()
+     }
+@@ -937,4 +948,4 @@ class Hmr extends Service {
+   async reconcileProfile(requiredIds: readonly string[] = []): Promise<ProfileReconciliation> {
+-    if (this.executing.getStore() !== true) throw new Error('HMR profile reconciliation must run inside runExclusive')
++    if (!this.executing.getStore()?.active) throw new Error('HMR profile reconciliation must run inside runExclusive')
+     const profile = this.ownerContext.get('profileContext')
+     if (profile === undefined) throw new Error('HMR profile reconciliation requires profileContext')
+diff --git a/lib/index.js b/lib/index.js
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -748,10 +748,18 @@
+ 		runExclusive(operation) {
+-			if (this.executing.getStore()) return Promise.reject(/* @__PURE__ */ new Error("HMR transactions cannot be nested"));
++			if (this.executing.getStore()?.active) return Promise.reject(/* @__PURE__ */ new Error("HMR transactions cannot be nested"));
+ 			const task = this.operations.then(async () => {
+ 				if (this.closing) throw new Error("HMR is disposed");
+-				return this.executing.run(true, operation);
++				const transaction = { active: true };
++				try {
++					return await this.executing.run(transaction, operation);
++				} finally {
++					transaction.active = false;
++				}
+ 			});
+ 			this.operations = task.catch(() => {});
+ 			return task;
+ 		}
++		withoutTransaction(register) {
++			return this.executing.exit(register);
++		}
+ 		runReload(operation) {
+@@ -770,5 +778,5 @@
+ 			for (const path of paths) this.configPaths.add(path);
+ 			try {
+-				const dispose = await this.executing.exit(() => watchConfig(this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore() === true));
++				const dispose = await this.executing.exit(() => watchConfig(this.ownerContext, filename, this.config, () => this.runReload(refresh), () => this.executing.getStore()?.active === true));
+ 				return async () => {
+ 					await dispose();
+@@ -825,5 +833,5 @@
+ 				this.closing = true;
+ 				await this.watcher?.close();
+-				if (!this.executing.getStore()) await this.operations;
++				if (!this.executing.getStore()?.active) await this.operations;
+ 				this.manifests.dispose();
+ 			};
+@@ -1335,4 +1343,4 @@
+ 		async reconcileProfile(requiredIds = []) {
+-			if (this.executing.getStore() !== true) throw new Error("HMR profile reconciliation must run inside runExclusive");
++			if (!this.executing.getStore()?.active) throw new Error("HMR profile reconciliation must run inside runExclusive");
+ 			const profile = this.ownerContext.get("profileContext");
+ 			if (profile === void 0) throw new Error("HMR profile reconciliation requires profileContext");

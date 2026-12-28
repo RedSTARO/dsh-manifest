@@ -2,6 +2,7 @@
 // For a trusted, already installed Web package set, not arbitrary third-party profiles.
 // No package install, no user settings, sessions, credentials, TLS identity or runtime logs.
 import assert from 'node:assert/strict';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -47,6 +48,7 @@ function check(cli, installed, overlay) {
       XDG_DATA_HOME: join(home, 'data'), XDG_STATE_HOME: join(home, 'state'),
       DSH_HOME: join(home, '.dsh'), DSH_INSTALL_DIR: cli, DSH_TELEMETRY_DISABLED: '1',
       DSH_TELEMETRY_MODE: 'DISABLED', npm_config_offline: 'true', LANG: 'C.UTF-8',
+      DSH_CHECK_HMR: process.env.DSH_CHECK_HMR === '1' ? '1' : '0',
     };
     const child = spawnSync(process.execPath, [import.meta.filename, '--isolated', ...(overlay ? [overlay] : [])], {
       cwd: home, env, timeout: 60_000, killSignal: 'SIGKILL', encoding: 'utf8',
@@ -66,6 +68,31 @@ function check(cli, installed, overlay) {
     assert.match(basename(home), /^dsh-offline-[a-zA-Z0-9]{6}$/);
     rmSync(home, { recursive: true, force: true, maxRetries: 3 });
   }
+}
+
+// Only in the disposable child. Use a callback created by the preceding reload,
+// just like a request arriving on a listener opened while a plugin was starting.
+async function checkHmrWrites(ctx, dir, fromReload) {
+  assert.equal(realpathSync(ctx.profileContext.dir), dir);
+  assert.equal(realpathSync(ctx.profileContext.home), join(process.cwd(), '.dsh'));
+  const id = 'local-remote-web-control';
+  const row = () => ctx.configEditor.entries().find(entry => entry.options.id === id);
+  assert.equal(row()?.options.name, '@local/dsh-remote-web-control');
+  for (const enabled of [false, true]) {
+    const result = await fromReload(() => ctx.pluginManager.setPluginEnabled(`include:${id}`, enabled));
+    assert.equal(result.application, 'applied');
+    assert.equal(result.warnings?.length ?? 0, 0);
+    assert.equal(result.changed, true);
+    const current = (await ctx.pluginManager.listPlugins()).find(item => item.entryId === `include:${id}`);
+    assert.equal(current.enabled, enabled);
+    assert.equal(current.fiberPhase, enabled ? 'active' : null);
+  }
+  const before = structuredClone(row().options.config);
+  const value = !(before.turnOffDisplay ?? true);
+  await fromReload(() => ctx.configEditor.edit(row(), current => ({ ...current, turnOffDisplay: value })));
+  assert.equal(row().options.config.turnOffDisplay, value);
+  await fromReload(() => ctx.configEditor.edit(row(), () => before));
+  assert.deepEqual(row().options.config, before);
 }
 
 async function probe(overlay) {
@@ -114,11 +141,21 @@ async function probe(overlay) {
     const before = ctx.speechToText.snapshot();
     assert.equal(before.selection.providerId, speech);
     assert.deepEqual(before.providers.map(p => [p.id, p.location]), [[speech, 'host-local']]);
-    const reload = await ctx.hmr.runExclusive(() => ctx.hmr.reconcileProfile());
+    const checkWrites = process.env.DSH_CHECK_HMR === '1';
+    let fromReload;
+    const reload = await ctx.hmr.runExclusive(() => {
+      if (checkWrites) fromReload = AsyncLocalStorage.snapshot();
+      return ctx.hmr.reconcileProfile();
+    });
     await ctx.loader.await();
     assert.equal(reload.pending.length, 0);
     assert.equal(reload.warnings.length, 0);
     assert.equal(reload.restartReason, undefined);
+    if (checkWrites) {
+      stage = 'post-reload Plugin Manager and Config Editor';
+      await checkHmrWrites(ctx, dir, fromReload);
+      await ctx.loader.await();
+    }
     stage = 'inventory';
     const inventory = await ctx.pluginManager.listPlugins();
     const active = row => row.enabled && row.fiberPhase === 'active';
@@ -158,7 +195,7 @@ async function probe(overlay) {
     assert.equal(res.status, 401, 'Web must require login on a fresh profile');
     report(`PASS DSH ${version}: ${profile.layers.length} bundles, ${inventory.filter(active).length} active entries, ` +
       `${rows.length - block.length} external hosts, ${clients.length} external Web modules, ${block.length} MCP entries off for test, ` +
-      `HMR clean, ${speech === vulkan ? 'local GPU registration fixture' : 'local CPU'} only, loopback ${res.status}.`);
+      `HMR clean${checkWrites ? ' (toggle and config writes)' : ''}, ${speech === vulkan ? 'local GPU registration fixture' : 'local CPU'} only, loopback ${res.status}.`);
     ok = true;
   } catch (error) {
     const code = String(error.code ?? error.name).replace(/[^A-Za-z_0-9]/g, '').slice(0, 60);
