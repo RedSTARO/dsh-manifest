@@ -25,6 +25,7 @@ repo sync -j4
 | --- | --- |
 | 未指定 | 全部插件和 Android 客户端 |
 | `-g plugins` 或 `-g host` | 16 个插件，不含 Android 客户端 |
+| `-g monitor` | 仅整机性能栏，支持 Windows 和主机共享设置 |
 | `-g remotedsh` | 网关、迁移包、语音插件和 Android 客户端 |
 | `-g gateway` | 网关与迁移包，保持两个目录相邻 |
 | `-g voice` 或 `-g android` | 仅语音插件或仅 Android 客户端 |
@@ -47,7 +48,7 @@ repo sync -j4
 | [dsh-remote-env](https://github.com/RedSTARO/dsh-remote-env) | `master` | SSH / WSL 远程工作区，安装目录为 `plugin/` |
 | [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/`，可[单独检出 0.4.1](gateway-0.4.1.xml) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
-| [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 会话顶部的整机性能栏 |
+| [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏 1.5.0：Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice 转写 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
