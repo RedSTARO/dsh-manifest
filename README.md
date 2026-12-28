@@ -29,6 +29,7 @@ repo sync -j4
 | `-g plugins` 或 `-g host` | 15 个插件，不含 Android 客户端 |
 | `-g monitor` | 仅整机性能栏，支持 Windows 和主机共享设置 |
 | `-g remotedsh` | 网关、可选的证书检查、语音插件和 Android 客户端 |
+| `-g remote-pairing` | 仅网关和 Android 客户端，适用于[多主机证书配对](#多主机证书配对) |
 | `-g gateway` | 仅 HTTPS/WSS 网关 |
 | `-g certificates` | 仅本机公开证书检查 |
 | `-g voice` 或 `-g android` | 仅语音插件或仅 Android 客户端 |
@@ -48,13 +49,13 @@ repo sync -j4
 | [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/`；见 [HMR 事务补丁](#hmr-事务补丁) |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，可下载本机 CA 公开证书，安装目录为 `plugin/`；见 [HMR 事务补丁](#hmr-事务补丁) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
 | [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏，支持 Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice Vulkan 转写 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
-| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持固定 `.local` 入口和换网重试 |
+| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持在应用内导入、核对和管理多台主机各自的证书，以及原有 `.local` 入口 |
 
 ## 日常维护
 
@@ -123,4 +124,11 @@ git -C "$hmr" apply --check "$patch" && git -C "$hmr" apply "$patch"
 ## 部署注意事项
 
 - 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。
-- 在自己的主机上按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control#安装)签发内网证书。构建 Android 应用前，按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#连接和升级)替换内网地址和 CA 公共证书。私钥只留在主机上，不要放入源码或 APK。
+
+### 多主机证书配对
+
+1. 在每台 DSH 主机上按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control#安装)独立签发内网证书，已有证书可继续使用。不要在主机间复制证书目录，私钥只留在签发主机上。
+2. 从可信主机的「设置 → 远程网页控制」开启远程访问，下载 `.cer` 公开证书并安全传到手机。此功能由网关提供，无需另装 `dsh-lan-https`。
+3. 按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#多主机证书配对)，在 RemoteDSH 的「更换网址 → 导入证书」中选择文件、填写对应的 HTTPS 地址，逐组核对主机上显示的完整 SHA-256 指纹，勾选后再点「信任并保存」。从「我的主机」分别连接，用各自的访问口令登录。
+
+以后新增主机不需要重编 APK 或安装系统 CA。主机只换 IP 时可编辑设备地址；更换 CA 后需重新核对、导入，并移除不再使用的旧记录。
