@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<manifest>
-  <!-- Standalone HTTPS/WSS gateway only; no migration bundle or Android client. -->
-  <remote name="github" fetch="https://github.com/RedSTARO/" />
-  <default remote="github" />
-  <project name="dsh-remote-web-control" revision="e13f1e7d658d4c986397094263e4c27c07e2d40a" upstream="refs/heads/master" groups="plugins,host,remotedsh,gateway" />
-</manifest>

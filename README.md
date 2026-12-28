@@ -4,7 +4,9 @@
 
 ## 同步最新代码
 
-安装 Git 和 `repo` 后，在空目录执行以下命令。默认同步 [default.xml](default.xml) 中全部 16 个项目：
+所有项目共用 [default.xml](default.xml)。每次运行 `repo sync`，所选项目都跟踪各自 GitHub 默认分支（`main` 或 `master`）的最新提交。分组只筛选项目，不指定版本。
+
+安装 Git 和 `repo` 后，在空目录执行以下命令，默认同步全部 16 个项目：
 
 ```sh
 mkdir dsh-plugin && cd dsh-plugin
@@ -46,43 +48,13 @@ repo sync -j4
 | [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/`，可[单独检出 0.4.1](gateway-0.4.1.xml) |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/` |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
-| [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏 1.5.0：Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
+| [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏，支持 Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice Vulkan 转写 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
 | [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持固定 `.local` 入口和换网重试 |
-
-## 复现 RemoteDSH 1.4.0
-
-要让客户端和主机使用配套源码，请在新目录使用 [RemoteDSH 1.4.0 固定清单](remotedsh-1.4.0.xml)。`default.xml` 继续跟踪开发分支，`-g remotedsh` 仅筛选项目，不锁定版本。
-
-```sh
-repo init -u https://github.com/RedSTARO/dsh-manifest.git -b main -m remotedsh-1.4.0.xml
-repo sync -c -j4
-repo manifest -r
-```
-
-| 项目 | 固定提交 | 用途 |
-| --- | --- | --- |
-| `dsh-remote-web-control` | [20a9d48](https://github.com/RedSTARO/dsh-remote-web-control/commit/20a9d481d14aa211fd442de071f5e26c238996e5) | 0.4.1 网关及后续目录选择、登录页和流清理修订 |
-| `dsh-lan-https` | [d4255e4](https://github.com/RedSTARO/dsh-lan-https/commit/d4255e4626d578a5ac3b3485fe256c744d5316c9) | 3.0.0 可选公开证书检查，不提供监听 |
-| `dsh-voice-input-compat` | [71d3fbb](https://github.com/RedSTARO/dsh-voice-input-compat/commit/71d3fbb94eefb52c66a4d701edf700a2266dea8a) | 2.0.0 官方输入框录音，仅由已授权的主机 SenseVoice Vulkan 引擎转写 |
-| `FullscreenWebView` | [93d7019](https://github.com/RedSTARO/FullscreenWebView/commit/93d701974c7ecc59f6b8d1ea365eae8c35489802) | Android 1.4.0，迁移旧入口并在前台有限重试 |
-
-先按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control/tree/20a9d481d14aa211fd442de071f5e26c238996e5#安装)配置主机，再按[客户端说明](https://github.com/RedSTARO/FullscreenWebView/tree/93d701974c7ecc59f6b8d1ea365eae8c35489802#构建与单元测试)匹配公开 CA 和固定名称。mDNS 只用于本地发现；跨网段时可用 `-PremoteDshLanIp=192.168.50.20` 在构建时添加一个兼容 IP（请替换示例地址）。不要提交部署参数或私钥。
-
-## 单独检出远程网页控制 0.4.1
-
-[网关固定清单](gateway-0.4.1.xml) 只同步 [dsh-remote-web-control 0.4.1](https://github.com/RedSTARO/dsh-remote-web-control/commit/e13f1e7d658d4c986397094263e4c27c07e2d40a)，不包含迁移包、语音插件或 Android 客户端。默认清单继续跟踪 `master`，历史 RemoteDSH 1.3.0 清单不变。在新的空目录执行：
-
-```sh
-repo init -u https://github.com/RedSTARO/dsh-manifest.git -b main -m gateway-0.4.1.xml
-repo sync -c
-```
-
-按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control/tree/e13f1e7d658d4c986397094263e4c27c07e2d40a#安装)配置证书并安装 `dsh-remote-web-control/plugin`。DroidSpaces 上的网关会跟随 Wi-Fi 地址，支持固定的 `.local` 名称。HTTPS/WSS 不限制客户端来源网段；能连到 `3081` 的设备均可打开登录页，控制主机仍需访问口令。跨网段时 `.local` 可能无法解析，可使用证书覆盖的当前 IP。
 
 ## 日常维护
 
@@ -90,12 +62,12 @@ repo sync -c
 repo list                              # 列出已同步的项目
 repo status                            # 查看所有项目的本地改动
 repo sync -j4                          # 更新清单和选定分组
-repo sync dsh-system-monitor           # 只更新指定项目
 repo forall -c 'git status -sb'        # 查看各项目的分支和跟踪状态
-repo manifest -r -o snapshot.xml       # 导出当前工作区的精确版本
 ```
 
-`repo sync` 不会提交或推送本地改动。开发时在对应仓库使用 Git；若新检出的是分离 HEAD，先用 `repo start <分支名> <项目名>` 建分支。添加新插件时，在 `default.xml` 添加对应的 `project`，指定实际分支并加入 `plugins,host` 分组。不要将凭据、密钥、依赖目录或本地备份加入清单。
+`repo sync` 不会提交或推送本地改动。开发时在对应仓库使用 Git；若新检出的是分离 HEAD，先用 `repo start <分支名> <项目名>` 建分支。
+
+新增插件时，只在 `default.xml` 添加对应的 `project` 并加入 `plugins,host` 分组。默认继承 `refs/heads/main`，使用其他默认分支的项目显式指定 `refs/heads/分支名`。仓库更改默认分支时同步更新清单，不使用提交号或标签作为 `revision`。不要将凭据、密钥、依赖目录或本地备份加入清单。
 
 ## 插件边界与验收
 
@@ -132,17 +104,7 @@ node --test dsh-manifest/test/workspace-upgrade.test.mjs
 
 测试先用旧版在临时目录生成两个工作区和三个合成会话，退出后复制存储。新版迁移并重新启动，核对工作区 ID、主目录、会话归属、顺序、置顶和归档；最后用旧版打开未迁移的备份并恢复会话。测试不启动模型、Web 服务或定时任务，不读取真实配置档。
 
-## 复现 RemoteDSH 1.3.0
-
-在另一个空目录选择[固定版本清单](remotedsh-1.3.0.xml)。该清单独立锁定四个 RemoteDSH 项目，不会随默认清单的扩展而变动：
-
-```sh
-repo init -u https://github.com/RedSTARO/dsh-manifest.git -b main -m remotedsh-1.3.0.xml
-repo sync -j4
-repo manifest -r
-```
-
 ## 部署注意事项
 
-- 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。1.3.0 固定清单仍保留历史交付，不用于这次迁移。
+- 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。
 - 在自己的主机上按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control#安装)签发内网证书。构建 Android 应用前，按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#连接和升级)替换内网地址和 CA 公共证书。私钥只留在主机上，不要放入源码或 APK。
