@@ -45,13 +45,24 @@ repo sync -j4
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
 | [dsh-remote-env](https://github.com/RedSTARO/dsh-remote-env) | `master` | SSH / WSL 远程工作区，安装目录为 `plugin/` |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | 内网 HTTPS/WSS 网关，默认端口 `3081`，安装目录为 `plugin/` |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，安装目录为 `plugin/`，可[单独检出 0.4.1](gateway-0.4.1.xml) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
 | [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 会话顶部的整机性能栏 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice 转写 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
 | [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端 |
+
+## 单独检出远程网页控制 0.4.1
+
+[网关固定清单](gateway-0.4.1.xml) 只同步 [dsh-remote-web-control 0.4.1](https://github.com/RedSTARO/dsh-remote-web-control/commit/e13f1e7d658d4c986397094263e4c27c07e2d40a)，不包含迁移包、语音插件或 Android 客户端。默认清单继续跟踪 `master`，历史 RemoteDSH 1.3.0 清单不变。在新的空目录执行：
+
+```sh
+repo init -u https://github.com/RedSTARO/dsh-manifest.git -b main -m gateway-0.4.1.xml
+repo sync -c
+```
+
+按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control/tree/e13f1e7d658d4c986397094263e4c27c07e2d40a#安装)配置证书并安装 `dsh-remote-web-control/plugin`。DroidSpaces 上的网关会跟随 Wi-Fi 地址，支持固定的 `.local` 名称。HTTPS/WSS 不限制客户端来源网段；能连到 `3081` 的设备均可打开登录页，控制主机仍需访问口令。跨网段时 `.local` 可能无法解析，可使用证书覆盖的当前 IP。
 
 ## 日常维护
 
