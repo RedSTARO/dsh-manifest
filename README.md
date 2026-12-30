@@ -48,7 +48,7 @@ repo sync -j4
 | [dsh-local-voice](https://github.com/RedSTARO/dsh-local-voice) | `main` | 主机离线 SenseVoice Vulkan 识别服务，只允许本地 GPU，不接管录音界面 |
 | [dsh-memory](https://github.com/RedSTARO/dsh-memory) | `main` | 跨会话记忆和项目偏好 |
 | [dsh-mobile-terminal](https://github.com/RedSTARO/dsh-mobile-terminal) | `master` | 移动端布局与终端快捷键 |
-| [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理 |
+| [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理；Codex 共享模型支持按套餐排序和流式限流处理，指定账号的模型保持绑定 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
 | [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，可下载本机 CA 公开证书，安装目录为 `plugin/`；内置[热重载隔离](#网关热重载) |
