@@ -1,12 +1,12 @@
 # dsh-manifest
 
-使用 [Git Repo](https://gerrit.googlesource.com/git-repo/) 统一管理 **15 个 DSH 插件**和 RemoteDSH Android 客户端。项目各自保留独立 Git 仓库。同步不会安装或启用插件，也不会写入 DSH 配置档。
+使用 [Git Repo](https://gerrit.googlesource.com/git-repo/) 统一管理 **16 个 DSH 插件**和 RemoteDSH Android 客户端。项目各自保留独立 Git 仓库。同步不会安装或启用插件，也不会写入 DSH 配置档。
 
 ## 同步最新代码
 
 所有项目共用 [default.xml](default.xml)。每次运行 `repo sync`，所选项目都跟踪各自 GitHub 默认分支（`main` 或 `master`）的最新提交。分组只筛选项目，不指定版本。
 
-安装 Git 和 `repo` 后，在空目录执行以下命令，默认同步全部 16 个项目：
+安装 Git 和 `repo` 后，在空目录执行以下命令，默认同步全部 17 个项目：
 
 ```sh
 mkdir dsh-plugin && cd dsh-plugin
@@ -26,13 +26,14 @@ repo sync -j4
 | 初始化分组 | 同步内容 |
 | --- | --- |
 | 未指定 | 全部插件和 Android 客户端 |
-| `-g plugins` 或 `-g host` | 15 个插件，不含 Android 客户端 |
+| `-g plugins` 或 `-g host` | 16 个插件，不含 Android 客户端 |
 | `-g monitor` | 仅整机性能栏，支持 Windows 和主机共享设置 |
 | `-g remotedsh` | 网关、可选的证书检查、语音插件和 Android 客户端 |
 | `-g remote-pairing` | 仅网关和 Android 客户端，适用于[多主机证书配对](#多主机证书配对) |
 | `-g gateway` | 仅 HTTPS/WSS 网关 |
 | `-g certificates` | 仅本机公开证书检查 |
-| `-g voice` 或 `-g android` | 仅语音插件或仅 Android 客户端 |
+| `-g voice` | 本地识别服务和官方输入框适配，见[本地语音部署](#本地语音部署) |
+| `-g android` | 仅 Android 客户端 |
 
 ## 项目目录
 
@@ -44,16 +45,17 @@ repo sync -j4
 | [dsh-chat-run](https://github.com/RedSTARO/dsh-chat-run) | `main` | 单击聊天代码块或选区的「运行」，直接在侧栏空闲终端或新终端执行 |
 | [dsh-host-browser](https://github.com/RedSTARO/dsh-host-browser) | `main` | 右侧栏主机浏览器 |
 | [dsh-lan-https](https://github.com/RedSTARO/dsh-lan-https) | `main` | 本机 HTTPS 公开证书检查，无监听、无私钥访问 |
+| [dsh-local-voice](https://github.com/RedSTARO/dsh-local-voice) | `main` | 主机离线 SenseVoice Vulkan 识别服务，只允许本地 GPU，不接管录音界面 |
 | [dsh-memory](https://github.com/RedSTARO/dsh-memory) | `main` | 跨会话记忆和项目偏好 |
 | [dsh-mobile-terminal](https://github.com/RedSTARO/dsh-mobile-terminal) | `master` | 移动端布局与终端快捷键 |
 | [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，可下载本机 CA 公开证书，安装目录为 `plugin/`；见 [HMR 事务补丁](#hmr-事务补丁) |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，可下载本机 CA 公开证书，安装目录为 `plugin/`；内置[热重载隔离](#网关热重载) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
 | [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏，支持 Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
-| [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 复用 DSH 官方录音控件，仅由主机本地 SenseVoice Vulkan 转写 |
+| [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 适配 DSH 官方输入框、语音设置与错误提示，不再注册识别器 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
 | [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持在应用内导入、核对和管理多台主机各自的证书，以及原有 `.local` 入口 |
 
@@ -72,6 +74,8 @@ repo forall -c 'git status -sb'        # 查看各项目的分支和跟踪状态
 
 ## 插件边界与验收
 
+插件不按 DSH 版本号拒载。组合包不设 `engines.dsh`，需要声明的 `@deepseek-ai/dsh` 或 `@deepseek-ai/dsh-*` 对等依赖使用 `*`，否则宿主仍会按对等依赖拦截。实际接口、平台、权限和本地引擎授权要求照常生效；出错时排查对应服务或插件日志，不设置版本豁免。开发依赖和锁文件用来复现构建，不是宿主准入条件。
+
 分组只用于源码同步，不是安装依赖。每个仓库自带安装清单、入口和回归测试。新增插件的运行时、构建和测试均不得读取其他本地插件仓库、改写其对象或覆盖其配置。面向 DSH 的集成请用宿主公开服务、事件、目录和插槽；可选能力撤销时释放资源。不能安全实现的功能要明确不可用，不能换用另一插件的私有实现。
 
 在完整 `plugins` 工作区根目录，用 Node 24 执行以下检查。若只有 Repo 的清单检出，可将命令中的 `dsh-manifest` 换成 `.repo/manifests`。检查工具只用于维护，不参与任何插件安装或启动。
@@ -81,11 +85,11 @@ node dsh-manifest/scripts/check-boundaries.mjs .
 node --test dsh-manifest/test/boundaries.test.mjs
 ```
 
-然后在改动的插件自身仓库安装其开发依赖并执行 `npm test`，有 `build` 的仓库还需核对提交的产物。使用 `npm pack --dry-run --ignore-scripts` 检查发布文件时，进入**安装目录**而非测试工程。动态宿主测试分别用已声明版本的 `DSH_INSTALL_DIR`，不能以静态门检替代。保持各仓库独立提交和回滚。
+然后在改动的插件自身仓库安装其开发依赖并执行 `npm test`，有 `build` 的仓库还需核对提交的产物。使用 `npm pack --dry-run --ignore-scripts` 检查发布文件时，进入**安装目录**而非测试工程。动态宿主测试将 `DSH_INSTALL_DIR` 指向待验证的 CLI 包目录，不能以静态检查替代。保持各仓库独立提交和回滚。
 
-### 双版本验收
+### 宿主验收
 
-若有一套**可信、已经安装**的 Web 插件组合，可用对应 CLI 做独立启动测试。此工作区验证的是 DSH `0.3.0-rc.2` 与 `0.4.0-rc.1`，不表示后续版本已通过。当前组合包括官方语音包和本地语音限制，不能用版本豁免代替适配。
+若有一套**可信、已经安装**的 Web 插件组合，包含官方语音包和 `dsh-local-voice`，可用待验证的 CLI 做独立启动测试。通过一次测试不保证后续 DSH 版本可用。
 
 ```sh
 node dsh-manifest/scripts/check-runtime.mjs /path/to/node_modules/@deepseek-ai/dsh /path/to/profiles/web
@@ -105,25 +109,30 @@ node --test dsh-manifest/test/workspace-upgrade.test.mjs
 
 测试先用旧版在临时目录生成两个工作区和三个合成会话，退出后复制存储。新版迁移并重新启动，核对工作区 ID、主目录、会话归属、顺序、置顶和归档；最后用旧版打开未迁移的备份并恢复会话。测试不启动模型、Web 服务或定时任务，不读取真实配置档。
 
-### HMR 事务补丁
+### 网关热重载
 
-若热更新后从远程网页切换插件或保存配置时持续报 `HMR transactions cannot be nested`，可能是监听器继承了已结束的宿主事务。[补丁](patches/dsh-hmr-0.4.0-rc.1.patch)让事务标记在成功或失败后失效，保留真正的嵌套检查，并允许网关在注册 HTTPS/WSS 监听器时隔离事务。网关自身的关闭修复随 `master` 同步。
+网关从 `0.5.1` 起自行隔离 HTTPS/WSS 监听器的热重载上下文。初次启动、重试和切换 Wi-Fi 都走同一路径，不改写宿主、全局队列或其他插件的行为。**升级 DSH 后不需要再给宿主打补丁**。旧监听器需要在主机端重新开启或重载网关，原连接会断开。若宿主事务接口不再可识别，网关会明确提示错误，不改用明文或其他端口。
 
-**补丁仅适用于 npm 安装的 `@deepseek-ai/dsh-hmr@0.4.0-rc.1`，不是插件。** `repo sync` 不会应用补丁。先确认 `DSH_INSTALL_DIR` 指向实际 CLI 包目录，备份宿主并在维护窗口停机。从清单仓库根目录执行：
+在已安装开发依赖的网关仓库运行队列、回环 HTTPS/WSS 与换网测试：
 
 ```sh
-hmr=$(node -e 'const p = require.resolve("@deepseek-ai/dsh-hmr/package.json", { paths: [process.env.DSH_INSTALL_DIR] }); if (require(p).version !== "0.4.0-rc.1") process.exit(1); console.log(require("node:path").dirname(p))') || exit 1
-patch="$PWD/patches/dsh-hmr-0.4.0-rc.1.patch"
-git -C "$hmr" apply --check "$patch" && git -C "$hmr" apply "$patch"
+DSH_INSTALL_DIR=/path/to/node_modules/@deepseek-ai/dsh npm run test:hmr
 ```
 
-检查失败时不要强制应用。回滚用 `git -C "$hmr" apply -R --check "$patch" && git -C "$hmr" apply -R "$patch"`。应用或回滚后重新启动宿主，刷新浏览器不能替代重启。重装或升级可能覆盖补丁，不要跨版本套用。
-
-可选验证：`node --test test/hmr-transactions.test.mjs`。若已准备好上文的 Web 插件组合，在 `check-runtime.mjs` 命令前加 `DSH_CHECK_HMR=1`，可在临时配置档中验证热重组后网关的停用、启用和配置保存。
+若已准备好上文的 Web 插件组合，在 `check-runtime.mjs` 命令前加 `DSH_CHECK_HMR=1`，可在临时配置档中验证重组后网关的停用、启用和配置保存。
 
 ## 部署注意事项
 
+- 本地 `link:` 跟随源码，`file:` 压缩包和从 Git 安装的副本不会随工作区更新。请在插件管理器核对实际安装来源；更新模型订阅等关键插件前，先确保另有可用模型，留好本机操作途径和备份。
 - 同步不会自动安装插件。**已通过本地链接安装的用户更新前务必检查版本**：旧迁移包 2.x 曾同时承担关闭旧 HTTP 和启动 HTTPS 的工作。先从主机本地停用并卸载 HTTP 0.2.x，再准备并单独启用 `dsh-remote-web-control/plugin` 的 HTTPS 版本。确认 3081 只有 HTTPS/WSS 后，方可将旧迁移包更新到 3.x 的可选证书检查。后者不负责接入、签发、续签或启停。
+
+### 本地语音部署
+
+1. 先启用官方「语音输入」，按 [dsh-local-voice](https://github.com/RedSTARO/dsh-local-voice) 部署并授权主机上的离线引擎。已部署的引擎可以继续使用。
+2. 安装并启用 `dsh-local-voice`。它单独提供主机识别，沿用原有识别器 ID，关闭 CPU 和云端识别；不依赖远程网关或兼容助手。
+3. 要在官方工具栏和设置中只展示本地识别，请再启用 `dsh-voice-input-compat` 3.x。RemoteDSH 继续使用 WebView 的麦克风。没有可用的本地服务时停止识别，不改用云端。
+
+**从兼容助手 2.x 迁移**：先暂停录音，更新并重载助手至 3.x，使其释放旧识别器，然后安装本地识别服务。不要同时运行 2.x 和新服务。确认只有一个主机 GPU 识别器后恢复听写。若把两个本地组合包都停用，官方语音路由可能恢复，请先停用官方语音或另行保证离线限制。
 
 ### 多主机证书配对
 

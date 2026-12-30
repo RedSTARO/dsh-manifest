@@ -99,6 +99,16 @@ function* strings(value, keys = false) {
 
 function checkManifests(p, foreign) {
   for (const { file, pkg } of p.manifests) {
+    // DSH falls back to checking every DSH peer when engines.dsh is absent.
+    // Build/test dependencies and the actual Node engine are independent.
+    if (pkg.dsh?.bundle) {
+      if (Object.hasOwn(pkg.engines ?? {}, 'dsh')) p.report(file, 'compat: omit engines.dsh');
+      for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
+        if (/^@deepseek-ai\/dsh(?:-|$)/.test(name) && range !== '*') {
+          p.report(file, `compat: ${name} peer must not gate DSH versions`);
+        }
+      }
+    }
     for (const key of ['dependencies', 'optionalDependencies', 'devDependencies', 'peerDependencies',
       'bundledDependencies', 'bundleDependencies', 'overrides', 'resolutions', 'imports', 'workspaces', 'pnpm', 'files']) {
       for (const spec of strings(pkg[key], true)) {

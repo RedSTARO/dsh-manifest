@@ -8,12 +8,12 @@
   <project name="dsh-chat-run" groups="plugins,host" />
   <project name="dsh-host-browser" groups="plugins,host" />
   <project name="dsh-lan-https" groups="plugins,host,remotedsh,certificates" />
+  <project name="dsh-local-voice" groups="plugins,host,remotedsh,voice" />
   <project name="dsh-memory" groups="plugins,host" />
   <project name="dsh-mobile-terminal" revision="refs/heads/master" groups="plugins,host" />
   <project name="dsh-plugin-subscriptions" groups="plugins,host" />
   <project name="dsh-provider-model-picker" revision="refs/heads/master" groups="plugins,host" />
   <project name="dsh-quota-recovery-notice" revision="refs/heads/master" groups="plugins,host" />
-  <!-- The optional Host HMR patch is in this manifest repository's patches/ directory, not a plugin. -->
   <project name="dsh-remote-web-control" revision="refs/heads/master" groups="plugins,host,remotedsh,gateway,remote-pairing" />
   <project name="dsh-session-messenger" groups="plugins,host" />
   <project name="dsh-system-monitor" groups="plugins,host,monitor" />

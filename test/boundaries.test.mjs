@@ -63,6 +63,23 @@ test('discovers plugin group and nested packages, accepts public DSH APIs, globs
   assert.deepEqual(run().issues, []);
 });
 
+test('accepts new DSH hosts without a version allowlist or restrictive fallback peers', t => {
+  const { put, run, pkg } = fixture(t);
+  pkg.engines = { node: '>=20' };
+  pkg.devDependencies = { '@deepseek-ai/dsh-tools': '0.2.0' };
+  pkg.peerDependencies = { '@deepseek-ai/dsh-llm': '*', '@deepseek-ai/cordis': '^4' };
+  put('alpha/package.json', pkg);
+  assert.deepEqual(run().issues, []);
+  pkg.engines.dsh = '0.4.0';
+  put('alpha/package.json', pkg);
+  assert.match(run().issues.join('\n'), /compat: omit engines\.dsh/);
+  delete pkg.engines.dsh;
+  pkg.peerDependencies['@deepseek-ai/dsh-llm'] = '^0.4.0';
+  pkg.peerDependencies['@deepseek-ai/dsh'] = '0.4.0';
+  put('alpha/package.json', pkg);
+  assert.equal(run().issues.filter(issue => issue.includes('peer must not gate')).length, 2);
+});
+
 test('does not turn comments, text, test fakes, public ids or OS data paths into edges', t => {
   const { put, run } = fixture(t);
   put('alpha/index.js', `// from '@local/web'; window.__DSH_REMOTE_WEB__
