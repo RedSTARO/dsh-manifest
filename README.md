@@ -51,13 +51,13 @@ repo sync -j4
 | [dsh-plugin-subscriptions](https://github.com/RedSTARO/dsh-plugin-subscriptions) | `main` | 多提供商订阅与 API 配置管理；Codex 共享模型支持按套餐排序和流式限流处理，指定账号的模型保持绑定 |
 | [dsh-provider-model-picker](https://github.com/RedSTARO/dsh-provider-model-picker) | `master` | 提供商、模型与推理等级选择 |
 | [dsh-quota-recovery-notice](https://github.com/RedSTARO/dsh-quota-recovery-notice) | `master` | 配额恢复倒计时和停止等待 |
-| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，可下载本机 CA 公开证书，安装目录为 `plugin/`；内置[热重载隔离](#网关热重载) |
+| [dsh-remote-web-control](https://github.com/RedSTARO/dsh-remote-web-control) | `master` | HTTPS/WSS 网关，固定端口 `3081`，支持直连域名、主机备注和 CA 证书下载，安装目录为 `plugin/`；内置[热重载隔离](#网关热重载) |
 | [dsh-session-messenger](https://github.com/RedSTARO/dsh-session-messenger) | `main` | 工作区内独立会话互发消息 |
 | [dsh-system-monitor](https://github.com/RedSTARO/dsh-system-monitor) | `main` | 整机性能栏，支持 Windows GPU、网速和电池监控，显示设置由主机按配置档保存，多端共享 |
 | [dsh-terminal-clipboard](https://github.com/RedSTARO/dsh-terminal-clipboard) | `main` | Windows 终端剪贴板快捷键 |
 | [dsh-voice-input-compat](https://github.com/RedSTARO/dsh-voice-input-compat) | `main` | 适配 DSH 官方输入框、语音设置与错误提示，不再注册识别器 |
 | [gmail-mcp](https://github.com/RedSTARO/gmail-mcp) | `main` | Gmail MCP 连接配置，OAuth 凭据由使用者另行配置 |
-| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持在应用内导入、核对和管理多台主机各自的证书，以及原有 `.local` 入口 |
+| [FullscreenWebView](https://github.com/RedSTARO/FullscreenWebView) | `main` | RemoteDSH Android 客户端，支持多主机证书配对、IP 或域名、逐条地址备注和 `.local` 自动发现 |
 
 ## 日常维护
 
@@ -138,6 +138,8 @@ DSH_INSTALL_DIR=/path/to/node_modules/@deepseek-ai/dsh npm run test:hmr
 
 1. 在每台 DSH 主机上按[网关说明](https://github.com/RedSTARO/dsh-remote-web-control#安装)独立签发内网证书，已有证书可继续使用。不要在主机间复制证书目录，私钥只留在签发主机上。
 2. 从可信主机的「设置 → 远程网页控制」开启远程访问，下载 `.cer` 公开证书并安全传到手机。此功能由网关提供，无需另装 `dsh-lan-https`。
-3. 按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#多主机证书配对)，在 RemoteDSH 的「更换网址 → 导入证书」中选择文件、填写对应的 HTTPS 地址，逐组核对主机上显示的完整 SHA-256 指纹，勾选后再点「信任并保存」。从「我的主机」分别连接，用各自的访问口令登录。
+3. 在 RemoteDSH「我的主机 → 导入证书」中选择文件，按[客户端说明](https://github.com/RedSTARO/FullscreenWebView#多主机证书配对)逐组核对完整 SHA-256 指纹，再点「信任并保存」。通过「添加地址」输入内网 IP 或域名，保留 HTTPS 和 `3081`，可为每条地址单独添加备注。点主机卡片右上角的「…」可修改或清除备注。
+
+使用直连域名时，先将 DNS 解析到主机，再在主机本地「设置 → 远程网页控制」填写直连域名（如 `dsh.example.com`，不含协议和端口），保存后重新开启远程访问。DroidSpaces 会用原 CA 更新服务证书；固定地址主机按网关说明签发包含域名的证书。主机备注与手机地址备注分别保存。
 
 以后新增主机不需要重编 APK 或安装系统 CA。主机只换 IP 时可编辑设备地址；更换 CA 后需重新核对、导入，并移除不再使用的旧记录。
